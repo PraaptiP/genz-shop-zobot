@@ -80,5 +80,79 @@
     <script>function scrollToProducts() {document.getElementById('products').scrollIntoView({ behavior: 'smooth' });} function addToCart(productName) {alert('🎉 ' + productName + ' added to cart! Chat with our bot if you need help!');}</script>
     <script>window.$zoho = window.$zoho || {};$zoho.salesiq = $zoho.salesiq || {ready: function(){}};</script>
     <script id="zsiqscript" src="https://salesiq.zohopublic.com/widget?wc=siq3cdcf2c562e79c55996b26f0fe5ae818" defer></script>
+
+    <script>
+// Event tracking for SalesIQ Zobot
+
+// Page view event
+if (window.$zoho && window.$zoho.salesiq) {
+    window.$zoho.salesiq.ready = function() {
+        $zoho.salesiq.visitor.customaction(JSON.stringify({
+            "operation": "trigger",
+            "event_name": "page_view"
+        }));
+    };
+}
+
+// Homepage dwell timer (10 seconds)
+setTimeout(function() {
+    if (window.location.pathname === '/' || window.location.pathname.includes('index.html')) {
+        if (window.$zoho && window.$zoho.salesiq) {
+            $zoho.salesiq.visitor.customaction(JSON.stringify({
+                "operation": "trigger",
+                "event_name": "homepage_dwell"
+            }));
+        }
+    }
+}, 10000);
+
+// Track product clicks
+const productCards = document.querySelectorAll('.product-card');
+productCards.forEach(function(card, index) {
+    const productName = card.querySelector('h3').textContent;
+    
+    card.addEventListener('click', function() {
+        if (window.$zoho && window.$zoho.salesiq) {
+            $zoho.salesiq.visitor.customaction(JSON.stringify({
+                "operation": "trigger",
+                "event_name": "product_view",
+                "product": productName
+            }));
+        }
+        
+        // Product dwell timer (12 seconds)
+        setTimeout(function() {
+            if (window.$zoho && window.$zoho.salesiq) {
+                $zoho.salesiq.visitor.customaction(JSON.stringify({
+                    "operation": "trigger",
+                    "event_name": "product_dwell",
+                    "product": productName
+                }));
+            }
+        }, 12000);
+    });
+});
+
+// Track Add to Cart
+const addToCartButtons = document.querySelectorAll('.add-to-cart');
+addToCartButtons.forEach(function(button) {
+    button.addEventListener('click', function(e) {
+        e.preventDefault();
+        const productCard = this.closest('.product-card');
+        const productName = productCard.querySelector('h3').textContent;
+        const productPrice = productCard.querySelector('p').textContent;
+        
+        if (window.$zoho && window.$zoho.salesiq) {
+            $zoho.salesiq.visitor.customaction(JSON.stringify({
+                "operation": "trigger",
+                "event_name": "add_to_cart",
+                "product": productName,
+                "price": productPrice,
+                "category": "fashion"
+            }));
+        }
+    });
+});
+</script>
 </body>
 </html>
